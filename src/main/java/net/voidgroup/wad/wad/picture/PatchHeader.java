@@ -32,11 +32,11 @@ public record PatchHeader(int width, int height, int offsetX, int offsetY, List<
         final var height = buffer.getShort(HEIGHT_OFFSET);
         final var offsetX = buffer.getShort(OFFSET_X_OFFSET);
         final var offsetY = buffer.getShort(OFFSET_Y_OFFSET);
-        final var columns = readColumns(channel, width);
-        return new PatchHeader(width, height, offsetX, offsetY, Arrays.stream(columns).boxed().toList());
+        final var columnOffsets = readColumnOffsets(channel, width);
+        return new PatchHeader(width, height, offsetX, offsetY, Arrays.stream(columnOffsets).boxed().toList());
     }
 
-    private static int[] readColumns(ReadableByteChannel channel, int width) throws IOException {
+    private static int[] readColumnOffsets(ReadableByteChannel channel, int width) throws IOException {
         final var buffer = ByteBuffer.allocate(Integer.BYTES * width).order(ByteOrder.LITTLE_ENDIAN);
         channel.read(buffer);
         buffer.rewind();

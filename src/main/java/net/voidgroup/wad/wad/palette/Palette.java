@@ -1,5 +1,7 @@
 package net.voidgroup.wad.wad.palette;
 
+import net.voidgroup.wad.util.IntList;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.lang.foreign.MemoryLayout;
@@ -9,7 +11,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
 import java.util.*;
 
-public record Palette(List<Integer> colors) {
+public record Palette(IntList colors) {
     public static final int COLOR_COUNT = 256;
     private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
     private static final int COLOR_SIZE = 3;
@@ -35,7 +37,7 @@ public record Palette(List<Integer> colors) {
             }
             colors[i] = color;
         }
-        return new Palette(Arrays.stream(colors).boxed().toList());
+        return new Palette(IntList.wrap(colors));
     }
 
     private static String toHex(int color) {
@@ -44,22 +46,18 @@ public record Palette(List<Integer> colors) {
 
     @Override
     public String toString() {
-        try(final var writer = new StringWriter()) {
-            writer.append("Palette[");
-            writer.append(toHex(colors.getFirst()));
-            for (final var color : colors) {
-                writer.append(", ");
-                writer.append('#');
-                writer.append(HEX_FORMAT.toHexDigits(color, 6));
-            }
-            writer.append(']');
-            return writer.toString();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        final var builder = new StringBuilder();
+        builder.append("Palette[");
+        builder.append(toHex(colors.getFirstPrimitive()));
+        colors.forEach(color -> {
+            builder.append(", ");
+            builder.append(toHex(color));
+        });
+        builder.append(']');
+        return builder.toString();
     }
 
     public int get(int index) {
-        return colors.get(index);
+        return colors.getPrimitive(index);
     }
 }
