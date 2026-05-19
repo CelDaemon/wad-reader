@@ -1,5 +1,7 @@
 package net.voidgroup.wad.wad;
 
+import net.voidgroup.wad.wad.lump.Lump;
+
 import java.io.IOException;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;

@@ -10,8 +10,8 @@ import java.nio.channels.ReadableByteChannel;
 import java.util.*;
 
 public record Palette(List<Integer> colors) {
-    private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
     public static final int COLOR_COUNT = 256;
+    private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
     private static final int COLOR_SIZE = 3;
     private static final SequenceLayout PALETTE_LAYOUT = MemoryLayout.sequenceLayout(
             COLOR_COUNT,
@@ -38,6 +38,10 @@ public record Palette(List<Integer> colors) {
         return new Palette(Arrays.stream(colors).boxed().toList());
     }
 
+    private static String toHex(int color) {
+        return '#' + HEX_FORMAT.toHexDigits(color, 6);
+    }
+
     @Override
     public String toString() {
         try(final var writer = new StringWriter()) {
@@ -53,10 +57,6 @@ public record Palette(List<Integer> colors) {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    private static String toHex(int color) {
-        return '#' + HEX_FORMAT.toHexDigits(color, 6);
     }
 
     public int get(int index) {

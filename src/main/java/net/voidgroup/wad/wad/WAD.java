@@ -1,6 +1,9 @@
 package net.voidgroup.wad.wad;
 
-import java.nio.channels.ReadableByteChannel;
+import net.voidgroup.wad.wad.lump.Lump;
+import net.voidgroup.wad.wad.lump.LumpChannel;
+import net.voidgroup.wad.wad.lump.LumpRange;
+
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
 import java.util.ArrayList;

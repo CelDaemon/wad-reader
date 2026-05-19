@@ -1,4 +1,4 @@
-package net.voidgroup.wad.wad;
+package net.voidgroup.wad.wad.lump;
 
 public record LumpRange(String start, String end) {
     public static final LumpRange SPRITES = new LumpRange(KnownLumps.SPRITES_START, KnownLumps.SPRITES_END);

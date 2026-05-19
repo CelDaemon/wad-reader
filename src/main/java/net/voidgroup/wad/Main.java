@@ -1,7 +1,7 @@
 package net.voidgroup.wad;
 
-import net.voidgroup.wad.wad.KnownLumps;
-import net.voidgroup.wad.wad.LumpRange;
+import net.voidgroup.wad.wad.lump.KnownLumps;
+import net.voidgroup.wad.wad.lump.LumpRange;
 import net.voidgroup.wad.wad.palette.Palette;
 import net.voidgroup.wad.wad.WAD;
 import net.voidgroup.wad.wad.picture.Picture;

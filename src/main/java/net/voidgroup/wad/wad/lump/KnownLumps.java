@@ -1,4 +1,4 @@
-package net.voidgroup.wad.wad;
+package net.voidgroup.wad.wad.lump;
 
 public class KnownLumps {
     public static final String PALETTE = "PLAYPAL";

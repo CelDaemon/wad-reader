@@ -1,4 +1,4 @@
-package net.voidgroup.wad.wad;
+package net.voidgroup.wad.wad.lump;
 
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;
