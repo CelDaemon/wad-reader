@@ -3,7 +3,6 @@ package net.voidgroup.wad.wad.palette;
 import net.voidgroup.wad.util.IntList;
 
 import java.io.IOException;
-import java.io.StringWriter;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.SequenceLayout;
 import java.lang.foreign.ValueLayout;

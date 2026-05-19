@@ -4,7 +4,7 @@ import java.util.NoSuchElementException;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
-public interface IntList {
+public sealed interface IntList permits ImmutableIntArrayList {
     int getPrimitive(int index);
     default int getFirstPrimitive() {
         if(isEmpty())
@@ -16,7 +16,7 @@ public interface IntList {
             throw new NoSuchElementException();
         return getPrimitive(size() - 1);
     }
-    int setPrimitive(int index);
+    int setPrimitive(int index, byte value);
     IntStream stream();
     void forEach(IntConsumer consumer);
     int size();
@@ -25,33 +25,6 @@ public interface IntList {
     }
 
     static IntList wrap(int[] array) {
-        return new IntList() {
-            @Override
-            public int getPrimitive(int index) {
-                if(index < 0 || index >= size())
-                    throw new NoSuchElementException();
-                return array[index];
-            }
-
-            @Override
-            public int setPrimitive(int index) {
-                throw new UnsupportedOperationException();
-            }
-
-            @Override
-            public IntStream stream() {
-                return IntStream.of(array);
-            }
-
-            @Override
-            public void forEach(IntConsumer consumer) {
-                stream().forEach(consumer);
-            }
-
-            @Override
-            public int size() {
-                return array.length;
-            }
-        };
+        return new ImmutableIntArrayList(array);
     }
 }
