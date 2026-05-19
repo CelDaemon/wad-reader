@@ -1,4 +1,4 @@
-package net.voidgroup.wad.wad;
+package net.voidgroup.wad.wad.palette;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -9,7 +9,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
 import java.util.*;
 
-public record Palette(List<Integer> colors) implements Iterable<Integer> {
+public record Palette(List<Integer> colors) {
     private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
     public static final int COLOR_COUNT = 256;
     private static final int COLOR_SIZE = 3;
@@ -57,11 +57,6 @@ public record Palette(List<Integer> colors) implements Iterable<Integer> {
 
     private static String toHex(int color) {
         return '#' + HEX_FORMAT.toHexDigits(color, 6);
-    }
-
-    @Override
-    public Iterator<Integer> iterator() {
-        return colors.iterator();
     }
 
     public int get(int index) {

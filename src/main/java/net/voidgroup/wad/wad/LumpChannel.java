@@ -2,10 +2,9 @@ package net.voidgroup.wad.wad;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 
-public class LumpChannel implements ReadableByteChannel {
+public final class LumpChannel implements SeekableByteChannel {
     private final Lump lump;
     private final SeekableByteChannel channel;
     private long position;
@@ -23,6 +22,8 @@ public class LumpChannel implements ReadableByteChannel {
 
     @Override
     public int read(ByteBuffer dst) throws IOException {
+        if(size() - position < dst.remaining())
+            throw new IndexOutOfBoundsException();
         ensurePosition();
         final var read = channel.read(dst);
         position += read;
@@ -32,6 +33,34 @@ public class LumpChannel implements ReadableByteChannel {
     @Override
     public boolean isOpen() {
         return channel.isOpen();
+    }
+
+    @Override
+    public long position() {
+        return position;
+    }
+
+    @Override
+    public SeekableByteChannel position(long newPosition) {
+        if(newPosition > size())
+            throw new IndexOutOfBoundsException();
+        position = newPosition;
+        return this;
+    }
+
+    @Override
+    public long size() {
+        return lump.size();
+    }
+
+    @Override
+    public int write(ByteBuffer src) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public SeekableByteChannel truncate(long size) {
+        throw new UnsupportedOperationException();
     }
 
     @Override

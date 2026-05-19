@@ -56,7 +56,7 @@ public final class WAD implements AutoCloseable {
         return foundLumps.getFirst();
     }
 
-    public ReadableByteChannel readLump(Lump lump) {
+    public SeekableByteChannel readLump(Lump lump) {
         return new LumpChannel(lump, channel);
     }
 
