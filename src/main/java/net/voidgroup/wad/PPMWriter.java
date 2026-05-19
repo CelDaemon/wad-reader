@@ -1,6 +1,12 @@
 package net.voidgroup.wad;
 
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.WritableByteChannel;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -8,29 +14,33 @@ import java.nio.file.StandardOpenOption;
 public final class PPMWriter implements AutoCloseable {
     private static final char WHITESPACE = '\n';
     private static final byte BIT_DEPTH = 8;
-    private final OutputStream stream;
+    private final WritableByteChannel channel;
     private final int size;
     private int cursor;
-    private PPMWriter(OutputStream stream, int size) {
-        this.stream = stream;
+    private PPMWriter(WritableByteChannel channel, int size) {
+        this.channel = channel;
         this.size = size;
     }
     public static PPMWriter open(Path path, int width, int height) throws IOException {
-        final var stream = Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-        final var writer = new BufferedWriter(new OutputStreamWriter(stream));
-        writeField(writer, "P6");
-        writeField(writer, width);
-        writeField(writer, height);
-        writeField(writer, (1 << BIT_DEPTH) - 1);
-        writer.flush();
-        return new PPMWriter(stream, width * height);
+        final var channel = Files.newByteChannel(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+        writeHeader(channel, width, height);
+        return new PPMWriter(channel, width * height);
+    }
+    private static void writeHeader(WritableByteChannel channel, int width, int height) throws IOException {
+        final var builder = new StringBuilder();
+        writeField(builder, "P6");
+        writeField(builder, width);
+        writeField(builder, height);
+        writeField(builder, (1 << BIT_DEPTH) - 1);
+        final var buffer = StandardCharsets.US_ASCII.encode(builder.toString());
+        channel.write(buffer);
     }
 
-    private static void writeField(Writer writer, String value) throws IOException {
-        writer.append(value);
-        writer.append(WHITESPACE);
+    private static void writeField(StringBuilder builder, String value) throws IOException {
+        builder.append(value);
+        builder.append(WHITESPACE);
     }
-    private static void writeField(Writer writer, int value) throws IOException {
+    private static void writeField(StringBuilder writer, int value) throws IOException {
         writeField(writer, String.valueOf(value));
     }
 
@@ -38,22 +48,23 @@ public final class PPMWriter implements AutoCloseable {
         if(cursor + pixels.length > size)
             throw new RuntimeException("Out of bounds write");
 
+        final var buffer = ByteBuffer.allocate(pixels.length * 3);
+
         for (final var pixel : pixels) {
-            final var bytes = new byte[3];
-
             for (int i = 0; i < 3; i++) {
-                bytes[i] = (byte) (pixel >> Byte.SIZE * (2 - i));
+                buffer.put((byte) (pixel >> Byte.SIZE * (2 - i)));
             }
-
-            stream.write(bytes);
         }
+
+        buffer.rewind();
+        channel.write(buffer);
 
         cursor += pixels.length;
     }
 
     @Override
     public void close() throws Exception {
-        stream.close();
+        channel.close();
         if(cursor != size)
             throw new IllegalStateException("Closed with incomplete output");
     }
