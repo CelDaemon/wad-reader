@@ -5,7 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-public class PPMWriter implements AutoCloseable {
+public final class PPMWriter implements AutoCloseable {
+    private static final char WHITESPACE = '\n';
+    private static final byte BIT_DEPTH = 8;
     private final OutputStream stream;
     private final int size;
     private int cursor;
@@ -16,16 +18,20 @@ public class PPMWriter implements AutoCloseable {
     public static PPMWriter open(Path path, int width, int height) throws IOException {
         final var stream = Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
         final var writer = new BufferedWriter(new OutputStreamWriter(stream));
-        writer.append("P6");
-        writer.append('\n');
-        writer.append(String.valueOf(width));
-        writer.append('\n');
-        writer.append(String.valueOf(height));
-        writer.append('\n');
-        writer.append(String.valueOf(255));
-        writer.append('\n');
+        writeField(writer, "P6");
+        writeField(writer, width);
+        writeField(writer, height);
+        writeField(writer, (1 << BIT_DEPTH) - 1);
         writer.flush();
         return new PPMWriter(stream, width * height);
+    }
+
+    private static void writeField(Writer writer, String value) throws IOException {
+        writer.append(value);
+        writer.append(WHITESPACE);
+    }
+    private static void writeField(Writer writer, int value) throws IOException {
+        writeField(writer, String.valueOf(value));
     }
 
     public void writePixels(int[] pixels) throws IOException {
@@ -47,8 +53,8 @@ public class PPMWriter implements AutoCloseable {
 
     @Override
     public void close() throws Exception {
-        if(cursor != size)
-            IO.println("Did not write all pixels");
         stream.close();
+        if(cursor != size)
+            throw new IllegalStateException("Closed with incomplete output");
     }
 }

@@ -14,7 +14,7 @@ public final class LumpChannel implements SeekableByteChannel {
         this.channel = channel;
     }
 
-    public void ensurePosition() throws IOException {
+    public void alignChannel() throws IOException {
         final var targetPosition = lump.dataOffset() + position;
         if(channel.position() != targetPosition)
             channel.position(targetPosition);
@@ -24,7 +24,7 @@ public final class LumpChannel implements SeekableByteChannel {
     public int read(ByteBuffer dst) throws IOException {
         if(size() - position < dst.remaining())
             throw new IndexOutOfBoundsException();
-        ensurePosition();
+        alignChannel();
         final var read = channel.read(dst);
         position += read;
         return read;
