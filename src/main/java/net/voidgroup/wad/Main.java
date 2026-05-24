@@ -4,7 +4,7 @@ import net.voidgroup.wad.wad.lump.KnownLumps;
 import net.voidgroup.wad.wad.lump.LumpRange;
 import net.voidgroup.wad.wad.palette.Palette;
 import net.voidgroup.wad.wad.WAD;
-import net.voidgroup.wad.wad.picture.Picture;
+import net.voidgroup.wad.wad.sprite.Picture;
 
 import java.nio.file.Path;
 
@@ -26,7 +26,7 @@ public final class Main {
 
     private static void dumpPalette(WAD wad) throws Exception {
         final var paletteLump = wad.findLump(KnownLumps.PALETTE);
-        final var reader = wad.readLump(paletteLump);
+        final var reader = wad.openLump(paletteLump);
         final var palette = Palette.read(reader);
         IO.println("Palette: " + palette);
         final var pixels = new int[Palette.COLOR_COUNT];
@@ -43,7 +43,7 @@ public final class Main {
     private static void dumpSprites(WAD wad) throws Exception {
         final var lumps = wad.findLumps(LumpRange.SPRITES);
         final var firstLump = lumps.getFirst();
-        final var reader = wad.readLump(firstLump);
+        final var reader = wad.openLump(firstLump);
         Picture.read(reader);
     }
 }

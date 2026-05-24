@@ -1,4 +1,4 @@
-package net.voidgroup.wad.wad.picture;
+package net.voidgroup.wad.wad.sprite;
 
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;

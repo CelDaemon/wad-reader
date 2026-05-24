@@ -7,6 +7,7 @@ import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.ByteChannel;
+import java.nio.charset.StandardCharsets;
 
 public record Lump(int dataOffset, int size, String name) {
     private static final int MAX_NAME_LENGTH = 8;
@@ -24,16 +25,18 @@ public record Lump(int dataOffset, int size, String name) {
         channel.read(buffer);
         final var dataOffset = buffer.getInt(OFFSET_OFFSET);
         final var size = buffer.getInt(SIZE_OFFSET);
-        final var nameBytes = new byte[MAX_NAME_LENGTH];
-        buffer.get(NAME_OFFSET, nameBytes);
-        return new Lump(dataOffset, size, toString(nameBytes));
+        final var nameBuffer = buffer.slice(NAME_OFFSET, MAX_NAME_LENGTH);
+        return new Lump(dataOffset, size, toString(nameBuffer));
     }
 
-    private static String toString(byte[] array) {
-        for (var i = 0; i < array.length; i++) {
-            if(array[i] == '\0')
-                return new String(array, 0, i);
+    private static String toString(ByteBuffer buffer) {
+        while (buffer.hasRemaining()) {
+            if(buffer.get() == '\0') {
+                buffer.position(buffer.position() - 1);
+                break;
+            }
         }
-        return new String(array);
+        buffer.flip();
+        return StandardCharsets.US_ASCII.decode(buffer).toString();
     }
 }

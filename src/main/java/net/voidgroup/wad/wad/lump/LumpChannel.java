@@ -5,17 +5,19 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 
 public final class LumpChannel implements SeekableByteChannel {
-    private final Lump lump;
+    private final int offset;
+    private final int size;
     private final SeekableByteChannel channel;
     private long position;
 
-    public LumpChannel(Lump lump, SeekableByteChannel channel) {
-        this.lump = lump;
+    public LumpChannel(int offset, int size, SeekableByteChannel channel) {
+        this.offset = offset;
+        this.size = size;
         this.channel = channel;
     }
 
     public void alignChannel() throws IOException {
-        final var targetPosition = lump.dataOffset() + position;
+        final var targetPosition = offset + position;
         if(channel.position() != targetPosition)
             channel.position(targetPosition);
     }
@@ -50,7 +52,7 @@ public final class LumpChannel implements SeekableByteChannel {
 
     @Override
     public long size() {
-        return lump.size();
+        return size;
     }
 
     @Override
