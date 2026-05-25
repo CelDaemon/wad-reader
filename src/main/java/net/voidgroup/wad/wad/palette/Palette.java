@@ -1,5 +1,6 @@
 package net.voidgroup.wad.wad.palette;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.SequenceLayout;
@@ -32,7 +33,8 @@ public final class Palette {
 
     public static Palette read(ReadableByteChannel channel) throws IOException {
         final var buffer = ByteBuffer.allocate(PALETTE_SIZE);
-        channel.read(buffer);
+        if(channel.read(buffer) != PALETTE_SIZE)
+            throw new EOFException();
         final var colors = IntBuffer.allocate(COLOR_COUNT);
         for (int i = 0; i < COLOR_COUNT; i++) {
             var color = 0;

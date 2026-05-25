@@ -24,10 +24,15 @@ public final class LumpChannel implements SeekableByteChannel {
 
     @Override
     public int read(ByteBuffer dst) throws IOException {
-        if(size() - position < dst.remaining())
-            throw new IndexOutOfBoundsException();
+        final var remaining = (int) (size() - position);
+        final var truncated = remaining < dst.remaining();
+        final var intermediate = truncated ? ByteBuffer.allocate(remaining) : dst;
         alignChannel();
-        final var read = channel.read(dst);
+        final var read = channel.read(intermediate);
+        if(truncated) {
+            intermediate.flip();
+            dst.put(intermediate);
+        }
         position += read;
         return read;
     }

@@ -1,5 +1,6 @@
 package net.voidgroup.wad.wad;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.StructLayout;
@@ -26,7 +27,8 @@ public record Header(Type type, int lumpCount, int directoryOffset) {
     private static final int DIRECTORY_OFFSET_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("directoryOffset"));
     public static Header read(ByteChannel channel) throws IOException {
         final var buffer = ByteBuffer.allocate(HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN);
-        channel.read(buffer);
+        if(channel.read(buffer) != HEADER_SIZE)
+            throw new EOFException();
         final var type = Type.read(buffer.get(TYPE_OFFSET));
         final var magic = new byte[MAGIC.length];
         buffer.get(MAGIC_OFFSET, magic);
