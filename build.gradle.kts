@@ -1,5 +1,5 @@
 plugins {
-    id("java")
+    id("application")
 }
 
 group = "net.voidgroup"
@@ -7,6 +7,16 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+}
+
+application {
+    mainClass = "net.voidgroup.wad.Main"
+}
+
+tasks.jar {
+    manifest {
+        attributes("Main-Class" to "net.voidgroup.wad.Main")
+    }
 }
 
 dependencies {
