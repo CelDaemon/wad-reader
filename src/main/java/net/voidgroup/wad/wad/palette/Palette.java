@@ -76,7 +76,7 @@ public final class Palette {
     }
 
     public int get(int index) {
-        if(index < 0 || index > COLOR_COUNT)
+        if(index < 0 || index >= COLOR_COUNT)
             throw new NoSuchElementException();
         return colors[index];
     }

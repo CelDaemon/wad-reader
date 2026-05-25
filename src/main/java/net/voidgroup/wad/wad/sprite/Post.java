@@ -7,8 +7,7 @@ import java.lang.foreign.StructLayout;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
 import java.nio.channels.ReadableByteChannel;
-import java.util.Arrays;
-import java.util.Objects;
+import java.util.*;
 
 public final class Post {
     private static final StructLayout POST_LAYOUT = MemoryLayout.structLayout(
@@ -36,25 +35,48 @@ public final class Post {
     public static Post read(ReadableByteChannel channel) throws IOException {
         final var buffer = ByteBuffer.allocate(POST_SIZE);
         final var readBytes = channel.read(buffer);
-        if(readBytes < Byte.BYTES)
+        if (readBytes < Byte.BYTES)
             throw new EOFException();
         final var offset = buffer.get(OFFSET_OFFSET);
-        if(offset == OFFSET_TERMINATOR)
+        if (offset == OFFSET_TERMINATOR)
             return TERMINATOR;
-        if(readBytes != POST_SIZE)
+        if (readBytes != POST_SIZE)
             throw new EOFException();
         final var length = buffer.get(LENGTH_OFFSET);
-        final var pixels = readPixels(channel, length);
+        final var pixels = readPixels(channel, Byte.toUnsignedInt(length));
         return new Post(offset, pixels);
     }
 
-    private static byte[] readPixels(ReadableByteChannel channel, byte length) throws IOException {
-        final var buffer = ByteBuffer.allocate(length);
-        if(channel.read(buffer) != length)
+    public static Post[] readChain(ReadableByteChannel channel) throws IOException {
+        final var posts = new ArrayList<Post>();
+
+        while (true) {
+            final var post = read(channel);
+            if(post.offset == OFFSET_TERMINATOR)
+                break;
+            posts.add(post);
+        }
+
+        return posts.toArray(Post[]::new);
+    }
+
+    private static byte[] readPixels(ReadableByteChannel channel, int length) throws IOException {
+        // Read one additional byte of padding
+        final var bufferLength = length + 1;
+        final var buffer = ByteBuffer.allocate(bufferLength);
+        if (channel.read(buffer) != bufferLength)
             throw new EOFException();
         buffer.rewind();
         final var pixels = new byte[length];
         buffer.get(pixels);
         return pixels;
+    }
+
+    public byte getOffset() {
+        return offset;
+    }
+
+    public byte[] getPixels() {
+        return pixels.clone();
     }
 }

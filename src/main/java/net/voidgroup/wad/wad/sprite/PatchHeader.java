@@ -9,6 +9,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.ReadableByteChannel;
 import java.util.Arrays;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 public final class PatchHeader {
@@ -76,5 +77,17 @@ public final class PatchHeader {
                 && offsetX == that.offsetX
                 && offsetY == that.offsetY
                 && Arrays.equals(columns, that.columns);
+    }
+
+    public int[] getColumns() {
+        return columns.clone();
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
     }
 }
