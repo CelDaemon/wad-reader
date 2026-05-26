@@ -32,26 +32,26 @@ public final class Post {
     }
 
 
-    public static Post read(ReadableByteChannel channel) throws IOException {
-        final var buffer = ByteBuffer.allocate(POST_SIZE);
-        final var readBytes = channel.read(buffer);
-        if (readBytes < Byte.BYTES)
-            throw new EOFException();
-        final var offset = buffer.get(OFFSET_OFFSET);
+    public static Post read(ByteBuffer buffer) throws IOException {
+        final var postBuffer = buffer.slice();
+        final var offset = postBuffer.get(OFFSET_OFFSET);
         if (offset == OFFSET_TERMINATOR)
             return TERMINATOR;
-        if (readBytes != POST_SIZE)
-            throw new EOFException();
-        final var length = buffer.get(LENGTH_OFFSET);
-        final var pixels = readPixels(channel, Byte.toUnsignedInt(length));
+        final var length = Byte.toUnsignedInt(postBuffer.get(LENGTH_OFFSET));
+        postBuffer.position(postBuffer.position() + POST_SIZE);
+        final var pixels = readPixels(buffer, length);
+        buffer.position(buffer.position() + POST_SIZE + length + 1);
         return new Post(offset, pixels);
     }
 
     public static Post[] readChain(ReadableByteChannel channel) throws IOException {
+        final var buffer = ByteBuffer.allocateDirect(10240);
+        channel.read(buffer);
+        buffer.flip();
         final var posts = new ArrayList<Post>();
 
         while (true) {
-            final var post = read(channel);
+            final var post = read(buffer);
             if(post.offset == OFFSET_TERMINATOR)
                 break;
             posts.add(post);
@@ -60,15 +60,10 @@ public final class Post {
         return posts.toArray(Post[]::new);
     }
 
-    private static byte[] readPixels(ReadableByteChannel channel, int length) throws IOException {
-        // Read one additional byte of padding
-        final var bufferLength = length + 1;
-        final var buffer = ByteBuffer.allocate(bufferLength);
-        if (channel.read(buffer) != bufferLength)
-            throw new EOFException();
-        buffer.rewind();
+    private static byte[] readPixels(ByteBuffer buffer, int length) throws IOException {
+        final var pixelsBuffer = buffer.slice();
         final var pixels = new byte[length];
-        buffer.get(pixels);
+        pixelsBuffer.get(pixels);
         return pixels;
     }
 
