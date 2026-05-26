@@ -1,25 +1,9 @@
 package net.voidgroup.wad.wad.sprite;
 
-import java.io.EOFException;
-import java.io.IOException;
-import java.lang.foreign.MemoryLayout;
-import java.lang.foreign.StructLayout;
-import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.ReadableByteChannel;
-import java.util.*;
+import java.util.ArrayList;
 
 public final class Post {
-    private static final StructLayout POST_LAYOUT = MemoryLayout.structLayout(
-            ValueLayout.JAVA_BYTE.withName("offset"),
-            ValueLayout.JAVA_BYTE.withName("length"),
-            MemoryLayout.paddingLayout(1)
-    );
-
-    private static final int POST_SIZE = (int) POST_LAYOUT.byteSize();
-    private static final int OFFSET_OFFSET = (int) POST_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("offset"));
-    private static final int LENGTH_OFFSET = (int) POST_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("length"));
 
     private static final byte OFFSET_TERMINATOR = (byte) 0xFF;
     private static final Post TERMINATOR = new Post(OFFSET_TERMINATOR, new byte[0]);
@@ -34,14 +18,13 @@ public final class Post {
 
 
     public static Post read(ByteBuffer buffer) {
-        final var postBuffer = buffer.slice().order(ByteOrder.LITTLE_ENDIAN);
-        final var offset = postBuffer.get(OFFSET_OFFSET);
+        final var offset = buffer.get();
         if (offset == OFFSET_TERMINATOR)
             return TERMINATOR;
-        final var length = Byte.toUnsignedInt(postBuffer.get(LENGTH_OFFSET));
-        postBuffer.position(postBuffer.position() + POST_SIZE);
+        final var length = Byte.toUnsignedInt(buffer.get());
+        buffer.get();
         final var pixels = readPixels(buffer, length);
-        buffer.position(buffer.position() + POST_SIZE + length + 1);
+        buffer.get();
         return new Post(offset, pixels);
     }
 
@@ -59,9 +42,8 @@ public final class Post {
     }
 
     private static byte[] readPixels(ByteBuffer buffer, int length) {
-        final var pixelsBuffer = buffer.slice();
         final var pixels = new byte[length];
-        pixelsBuffer.get(pixels);
+        buffer.get(pixels);
         return pixels;
     }
 
