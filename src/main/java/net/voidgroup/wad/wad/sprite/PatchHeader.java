@@ -1,32 +1,11 @@
 package net.voidgroup.wad.wad.sprite;
 
-import java.io.EOFException;
 import java.io.IOException;
-import java.lang.foreign.MemoryLayout;
-import java.lang.foreign.StructLayout;
-import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.ReadableByteChannel;
 import java.util.Arrays;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 
 public final class PatchHeader {
-    private static final StructLayout HEADER_LAYOUT = MemoryLayout.structLayout(
-            ValueLayout.JAVA_SHORT.withName("width"),
-            ValueLayout.JAVA_SHORT.withName("height"),
-            ValueLayout.JAVA_SHORT.withName("offsetX"),
-            ValueLayout.JAVA_SHORT.withName("offsetY")
-    );
-
-    private static final int HEADER_SIZE = (int) HEADER_LAYOUT.byteSize();
-
-    private static final int WIDTH_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("width"));
-    private static final int HEIGHT_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("height"));
-    private static final int OFFSET_X_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("offsetX"));
-    private static final int OFFSET_Y_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("offsetY"));
-
     private final int width;
     private final int height;
     private final int offsetX;
@@ -41,22 +20,18 @@ public final class PatchHeader {
         this.columns = columns;
     }
 
-    public static PatchHeader read(ByteBuffer sourceBuffer) throws IOException {
-        final var buffer = sourceBuffer.slice().order(ByteOrder.LITTLE_ENDIAN);
-        final var width = buffer.getShort(WIDTH_OFFSET);
-        final var height = buffer.getShort(HEIGHT_OFFSET);
-        final var offsetX = buffer.getShort(OFFSET_X_OFFSET);
-        final var offsetY = buffer.getShort(OFFSET_Y_OFFSET);
-        final var columnsBuffer = buffer.position(buffer.position() + HEADER_SIZE);
-        final var columnOffsets = readColumnOffsets(columnsBuffer, width);
-        sourceBuffer.position(sourceBuffer.position() + HEADER_SIZE + width);
+    public static PatchHeader read(ByteBuffer buffer) throws IOException {
+        final var width = buffer.getShort();
+        final var height = buffer.getShort();
+        final var offsetX = buffer.getShort();
+        final var offsetY = buffer.getShort();
+        final var columnOffsets = readColumnOffsets(buffer, width);
         return new PatchHeader(width, height, offsetX, offsetY, columnOffsets);
     }
 
-    private static int[] readColumnOffsets(ByteBuffer sourceBuffer, int width) throws IOException {
-        final var buffer = sourceBuffer.slice().order(ByteOrder.LITTLE_ENDIAN);
+    private static int[] readColumnOffsets(ByteBuffer buffer, int width) {
         final var columns = new int[width];
-        buffer.asIntBuffer().get(0, columns);
+        buffer.asIntBuffer().get(columns);
         return columns;
     }
 

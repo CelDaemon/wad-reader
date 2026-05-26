@@ -45,7 +45,7 @@ public final class PPMWriter implements AutoCloseable {
         writeField(writer, String.valueOf(value));
     }
 
-    public void writePixels(int[] pixels) throws IOException {
+    public void writePixels(int[] pixels) {
         for (final var pixel : pixels) {
             for (int i = 0; i < 3; i++) {
                 writeBuffer.put((byte) (pixel >> Byte.SIZE * (2 - i)));
