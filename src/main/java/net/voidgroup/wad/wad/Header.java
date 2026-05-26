@@ -1,6 +1,5 @@
 package net.voidgroup.wad.wad;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.StructLayout;
@@ -20,22 +19,17 @@ public record Header(Type type, int lumpCount, int directoryOffset) {
                     ValueLayout.JAVA_INT.withName("directoryOffset")
             );
     private static final int HEADER_SIZE = (int) HEADER_LAYOUT.byteSize();
-
-    private static final int TYPE_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("type"));
-    private static final int MAGIC_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("magic"));
-    private static final int LUMP_COUNT_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("lumpCount"));
-    private static final int DIRECTORY_OFFSET_OFFSET = (int) HEADER_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("directoryOffset"));
     public static Header read(ByteChannel channel) throws IOException {
         final var buffer = ByteBuffer.allocate(HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN);
-        if(channel.read(buffer) != HEADER_SIZE)
-            throw new EOFException();
-        final var type = Type.read(buffer.get(TYPE_OFFSET));
+        channel.read(buffer);
+        buffer.flip();
+        final var type = Type.read(buffer.get());
         final var magic = new byte[MAGIC.length];
-        buffer.get(MAGIC_OFFSET, magic);
+        buffer.get(magic);
         if(!Arrays.equals(magic, MAGIC))
             throw new WADException("Magic did not match, not a WAD file?");
-        final var lumpCount = buffer.getInt(LUMP_COUNT_OFFSET);
-        final var directoryOffset = buffer.getInt(DIRECTORY_OFFSET_OFFSET);
+        final var lumpCount = buffer.getInt();
+        final var directoryOffset = buffer.getInt();
         return new Header(type, lumpCount, directoryOffset);
     }
 

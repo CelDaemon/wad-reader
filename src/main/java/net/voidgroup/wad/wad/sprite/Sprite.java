@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.SeekableByteChannel;
 import java.util.Arrays;
+import java.util.List;
 
 public class Sprite {
     private static final int EMPTY = -1;
@@ -43,12 +44,12 @@ public class Sprite {
         }
     }
 
-    private static void processColumn(int[] column, Post[] posts, Palette palette) {
+    private static void processColumn(int[] column, List<Post> posts, Palette palette) {
         for (final var post : posts) {
             final var offset = post.getOffset();
             final var pixels = post.getPixels();
             for (int i = 0; i < pixels.length; i++) {
-                column[Byte.toUnsignedInt(offset) + i] = palette.get(Byte.toUnsignedInt(pixels[i]));
+                column[offset + i] = palette.get(Byte.toUnsignedInt(pixels[i]));
             }
         }
     }

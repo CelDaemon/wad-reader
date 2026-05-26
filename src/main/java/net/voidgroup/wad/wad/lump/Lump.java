@@ -1,13 +1,17 @@
 package net.voidgroup.wad.wad.lump;
 
+import net.voidgroup.wad.wad.Header;
+
 import java.io.IOException;
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.StructLayout;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.channels.ByteChannel;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 public record Lump(int dataOffset, int size, String name) {
     private static final int MAX_NAME_LENGTH = 8;
@@ -17,16 +21,29 @@ public record Lump(int dataOffset, int size, String name) {
             MemoryLayout.sequenceLayout(MAX_NAME_LENGTH, ValueLayout.JAVA_BYTE).withName("name")
     );
     private static final int LUMP_SIZE = (int) LUMP_LAYOUT.byteSize();
-    private static final int OFFSET_OFFSET = (int) LUMP_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("offset"));
-    private static final int SIZE_OFFSET = (int) LUMP_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("size"));
-    private static final int NAME_OFFSET = (int) LUMP_LAYOUT.byteOffset(MemoryLayout.PathElement.groupElement("name"));
-    public static Lump read(ByteChannel channel) throws IOException {
-        final var buffer = ByteBuffer.allocate(LUMP_SIZE).order(ByteOrder.LITTLE_ENDIAN);
+    private static Lump read(ByteBuffer buffer) {
+        final var dataOffset = buffer.getInt();
+        final var size = buffer.getInt();
+        final var name = new byte[8];
+        buffer.get(name);
+        return new Lump(dataOffset, size, toString(ByteBuffer.wrap(name)));
+    }
+
+    public static List<Lump> readDirectory(SeekableByteChannel channel, Header header) throws IOException {
+        channel.position(header.directoryOffset());
+        final var count = header.lumpCount();
+
+        final var buffer = ByteBuffer.allocate(count * LUMP_SIZE).order(ByteOrder.LITTLE_ENDIAN);
         channel.read(buffer);
-        final var dataOffset = buffer.getInt(OFFSET_OFFSET);
-        final var size = buffer.getInt(SIZE_OFFSET);
-        final var nameBuffer = buffer.slice(NAME_OFFSET, MAX_NAME_LENGTH);
-        return new Lump(dataOffset, size, toString(nameBuffer));
+        buffer.flip();
+
+        final var list = new ArrayList<Lump>(count);
+
+        for (int i = 0; i < count; i++) {
+            list.add(read(buffer));
+        }
+
+        return list;
     }
 
     private static String toString(ByteBuffer buffer) {

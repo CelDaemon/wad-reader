@@ -3,9 +3,9 @@ package net.voidgroup.wad.wad;
 import net.voidgroup.wad.wad.lump.Lump;
 import net.voidgroup.wad.wad.lump.LumpRange;
 
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,10 +15,12 @@ public final class WAD implements AutoCloseable {
     private final Header.Type type;
     private final List<Lump> lumps;
     private final FileChannel channel;
-    public WAD(Header.Type type, List<Lump> lumps, FileChannel channel) {
+    private final MappedByteBuffer buffer;
+    public WAD(Header.Type type, List<Lump> lumps, FileChannel channel, MappedByteBuffer buffer) {
         this.type = type;
         this.lumps = lumps;
         this.channel = channel;
+        this.buffer = buffer;
     }
     public static WAD read(Path path) {
         return WADReader.read(path);
@@ -46,7 +48,7 @@ public final class WAD implements AutoCloseable {
                 foundLumps.add(lump);
         }
 
-        return List.copyOf(foundLumps);
+        return foundLumps;
     }
 
     public Lump findLump(String name) {
@@ -61,9 +63,8 @@ public final class WAD implements AutoCloseable {
         return foundLumps.getFirst();
     }
 
-    public ByteBuffer openLump(Lump lump) throws IOException {
-        final var buffer = channel.map(FileChannel.MapMode.READ_ONLY, lump.dataOffset(), lump.size()).order(ByteOrder.LITTLE_ENDIAN);
-        return buffer;
+    public ByteBuffer openLump(Lump lump) {
+        return buffer.slice(lump.dataOffset(), lump.size()).order(ByteOrder.LITTLE_ENDIAN);
     }
 
     public Header.Type getType() {

@@ -2,16 +2,17 @@ package net.voidgroup.wad.wad.sprite;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.List;
 
 public final class Post {
 
     private static final byte OFFSET_TERMINATOR = (byte) 0xFF;
     private static final Post TERMINATOR = new Post(OFFSET_TERMINATOR, new byte[0]);
 
-    private final byte offset;
+    private final int offset;
     private final byte[] pixels;
 
-    private Post(byte offset, byte[] pixels) {
+    private Post(int offset, byte[] pixels) {
         this.offset = offset;
         this.pixels = pixels;
     }
@@ -25,10 +26,10 @@ public final class Post {
         buffer.get();
         final var pixels = readPixels(buffer, length);
         buffer.get();
-        return new Post(offset, pixels);
+        return new Post(Byte.toUnsignedInt(offset), pixels);
     }
 
-    public static Post[] readChain(ByteBuffer buffer) {
+    public static List<Post> readChain(ByteBuffer buffer) {
         final var posts = new ArrayList<Post>();
 
         while (true) {
@@ -38,7 +39,7 @@ public final class Post {
             posts.add(post);
         }
 
-        return posts.toArray(Post[]::new);
+        return posts;
     }
 
     private static byte[] readPixels(ByteBuffer buffer, int length) {
@@ -47,11 +48,11 @@ public final class Post {
         return pixels;
     }
 
-    public byte getOffset() {
+    public int getOffset() {
         return offset;
     }
 
     public byte[] getPixels() {
-        return pixels.clone();
+        return pixels;
     }
 }
