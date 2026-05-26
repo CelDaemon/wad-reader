@@ -4,13 +4,11 @@ import net.voidgroup.wad.wad.palette.Palette;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.SeekableByteChannel;
 import java.util.Arrays;
 import java.util.List;
 
 public class Sprite {
-    private static final int EMPTY = -1;
+    public static final int EMPTY = -1;
 
     private final int width;
     private final int height;

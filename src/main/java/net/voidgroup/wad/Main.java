@@ -6,16 +6,20 @@ import net.voidgroup.wad.wad.palette.Palette;
 import net.voidgroup.wad.wad.WAD;
 import net.voidgroup.wad.wad.sprite.Sprite;
 
+import java.io.IOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 
 public final class Main {
-    private final Path outputPath;
     private final WAD wad;
+    private final Path outputPath;
 
-    public Main(Path outputPath,WAD wad) {
-        this.outputPath = outputPath;
+    public Main(WAD wad, Path outputPath) {
         this.wad = wad;
+        this.outputPath = outputPath;
     }
 
     private static void exitWithUsage() {
@@ -31,14 +35,34 @@ public final class Main {
             IO.println("Please provide an output directory");
             exitWithUsage();
         }
-        final var path = Path.of(args[0]);
-        try(final var wad = WAD.read(path)) {
-            new Main(Path.of(args[1]), wad).dump();
+        final var wadPath = Path.of(args[0]);
+        final var outputPath = Path.of(args[1]);
+        try(final var wad = WAD.read(wadPath)) {
+            new Main(wad, outputPath).dump();
         }
     }
 
-    private void dump() throws Exception {
+    private void prepareOutput() throws IOException {
         Files.createDirectories(outputPath);
+        Files.walkFileTree(outputPath, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                if(dir.equals(outputPath))
+                    return FileVisitResult.CONTINUE;
+                Files.delete(dir);
+                return FileVisitResult.CONTINUE;
+            }
+        });
+    }
+
+    private void dump() throws Exception {
+        prepareOutput();
         final var palette = getPalette(wad);
         dumpPalette(palette);
         dumpSprites(wad, palette);
@@ -57,7 +81,7 @@ public final class Main {
                 pixels[i * 16 + ii] = palette.get(ii * 16 + i);
             }
         }
-        try(final var ppm = PPMWriter.open(outputPath.resolve("palette.ppm"), 16, 16)) {
+        try(final var ppm = PAMWriter.open(outputPath.resolve("palette." + PAMWriter.EXTENSION), 16, 16)) {
             ppm.writePixels(pixels);
         }
     }
@@ -68,7 +92,7 @@ public final class Main {
         for (final var lump : lumps) {
             final var reader = wad.openLump(lump);
             final var sprite = Sprite.read(reader, palette);
-            try(final var ppm = PPMWriter.open(outputPath.resolve(lump.name() + ".ppm"), sprite.getWidth(), sprite.getHeight())) {
+            try(final var ppm = PAMWriter.open(outputPath.resolve(lump.name() + "." + PAMWriter.EXTENSION), sprite.getWidth(), sprite.getHeight())) {
                 ppm.writePixels(sprite.getPixels());
             }
         }
