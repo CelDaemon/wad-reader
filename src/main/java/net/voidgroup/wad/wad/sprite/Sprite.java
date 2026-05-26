@@ -21,10 +21,7 @@ public class Sprite {
         this.pixels = pixels;
     }
 
-    public static Sprite read(SeekableByteChannel channel, Palette palette) throws IOException {
-        final var buffer = ByteBuffer.allocateDirect(20480).order(ByteOrder.LITTLE_ENDIAN);
-        channel.read(buffer);
-        buffer.flip();
+    public static Sprite read(ByteBuffer buffer, Palette palette) throws IOException {
         final var header = PatchHeader.read(buffer);
         final var columnOffsets = header.getColumns();
         final var width = header.getWidth();

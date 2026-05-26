@@ -33,7 +33,7 @@ public final class Post {
     }
 
 
-    public static Post read(ByteBuffer buffer) throws IOException {
+    public static Post read(ByteBuffer buffer) {
         final var postBuffer = buffer.slice().order(ByteOrder.LITTLE_ENDIAN);
         final var offset = postBuffer.get(OFFSET_OFFSET);
         if (offset == OFFSET_TERMINATOR)
@@ -45,7 +45,7 @@ public final class Post {
         return new Post(offset, pixels);
     }
 
-    public static Post[] readChain(ByteBuffer buffer) throws IOException {
+    public static Post[] readChain(ByteBuffer buffer) {
         final var posts = new ArrayList<Post>();
 
         while (true) {
@@ -58,7 +58,7 @@ public final class Post {
         return posts.toArray(Post[]::new);
     }
 
-    private static byte[] readPixels(ByteBuffer buffer, int length) throws IOException {
+    private static byte[] readPixels(ByteBuffer buffer, int length) {
         final var pixelsBuffer = buffer.slice();
         final var pixels = new byte[length];
         pixelsBuffer.get(pixels);

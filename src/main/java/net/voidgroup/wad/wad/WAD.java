@@ -1,10 +1,12 @@
 package net.voidgroup.wad.wad;
 
 import net.voidgroup.wad.wad.lump.Lump;
-import net.voidgroup.wad.wad.lump.LumpChannel;
 import net.voidgroup.wad.wad.lump.LumpRange;
 
-import java.nio.channels.SeekableByteChannel;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +14,8 @@ import java.util.List;
 public final class WAD implements AutoCloseable {
     private final Header.Type type;
     private final List<Lump> lumps;
-    private final SeekableByteChannel channel;
-    public WAD(Header.Type type, List<Lump> lumps, SeekableByteChannel channel) {
+    private final FileChannel channel;
+    public WAD(Header.Type type, List<Lump> lumps, FileChannel channel) {
         this.type = type;
         this.lumps = lumps;
         this.channel = channel;
@@ -59,8 +61,9 @@ public final class WAD implements AutoCloseable {
         return foundLumps.getFirst();
     }
 
-    public SeekableByteChannel openLump(Lump lump) {
-        return new LumpChannel(lump.dataOffset(), lump.size(), channel);
+    public ByteBuffer openLump(Lump lump) throws IOException {
+        final var buffer = channel.map(FileChannel.MapMode.READ_ONLY, lump.dataOffset(), lump.size()).order(ByteOrder.LITTLE_ENDIAN);
+        return buffer;
     }
 
     public Header.Type getType() {

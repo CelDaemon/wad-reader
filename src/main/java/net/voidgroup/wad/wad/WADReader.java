@@ -3,6 +3,7 @@ package net.voidgroup.wad.wad;
 import net.voidgroup.wad.wad.lump.Lump;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class WADReader {
-    public static WAD read(SeekableByteChannel channel) {
+    public static WAD read(FileChannel channel) {
         try {
             final var header = Header.read(channel);
             final var lumps = readDirectory(channel, header);
@@ -34,9 +35,9 @@ public final class WADReader {
         }
     }
 
-    private static SeekableByteChannel open(Path path) {
+    private static FileChannel open(Path path) {
         try {
-            return Files.newByteChannel(path);
+            return (FileChannel) Files.newByteChannel(path);
         } catch (IOException e) {
             throw new RuntimeException("Failed to open file");
         }

@@ -31,10 +31,7 @@ public final class Palette {
         this.colors = colors;
     }
 
-    public static Palette read(ReadableByteChannel channel) throws IOException {
-        final var buffer = ByteBuffer.allocate(PALETTE_SIZE);
-        if(channel.read(buffer) != PALETTE_SIZE)
-            throw new EOFException();
+    public static Palette read(ByteBuffer buffer) throws IOException {
         final var colors = IntBuffer.allocate(COLOR_COUNT);
         for (int i = 0; i < COLOR_COUNT; i++) {
             var color = 0;
