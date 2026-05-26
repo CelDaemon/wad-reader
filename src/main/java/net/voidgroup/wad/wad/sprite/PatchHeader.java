@@ -41,24 +41,20 @@ public final class PatchHeader {
         this.columns = columns;
     }
 
-    public static PatchHeader read(ReadableByteChannel channel) throws IOException {
-        final var buffer = ByteBuffer.allocate(HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN);
-        if(channel.read(buffer) != HEADER_SIZE)
-            throw new EOFException();
+    public static PatchHeader read(ByteBuffer sourceBuffer) throws IOException {
+        final var buffer = sourceBuffer.slice().order(ByteOrder.LITTLE_ENDIAN);
         final var width = buffer.getShort(WIDTH_OFFSET);
         final var height = buffer.getShort(HEIGHT_OFFSET);
         final var offsetX = buffer.getShort(OFFSET_X_OFFSET);
         final var offsetY = buffer.getShort(OFFSET_Y_OFFSET);
-        final var columnOffsets = readColumnOffsets(channel, width);
+        final var columnsBuffer = buffer.position(buffer.position() + HEADER_SIZE);
+        final var columnOffsets = readColumnOffsets(columnsBuffer, width);
+        sourceBuffer.position(sourceBuffer.position() + HEADER_SIZE + width);
         return new PatchHeader(width, height, offsetX, offsetY, columnOffsets);
     }
 
-    private static int[] readColumnOffsets(ReadableByteChannel channel, int width) throws IOException {
-        final var capacity = Integer.BYTES * width;
-        final var buffer = ByteBuffer.allocate(capacity).order(ByteOrder.LITTLE_ENDIAN);
-        if(channel.read(buffer) != capacity)
-            throw new EOFException();
-        buffer.rewind();
+    private static int[] readColumnOffsets(ByteBuffer sourceBuffer, int width) throws IOException {
+        final var buffer = sourceBuffer.slice().order(ByteOrder.LITTLE_ENDIAN);
         final var columns = new int[width];
         buffer.asIntBuffer().get(0, columns);
         return columns;

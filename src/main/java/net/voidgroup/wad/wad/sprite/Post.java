@@ -6,6 +6,7 @@ import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.StructLayout;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.channels.ReadableByteChannel;
 import java.util.*;
 
@@ -33,7 +34,7 @@ public final class Post {
 
 
     public static Post read(ByteBuffer buffer) throws IOException {
-        final var postBuffer = buffer.slice();
+        final var postBuffer = buffer.slice().order(ByteOrder.LITTLE_ENDIAN);
         final var offset = postBuffer.get(OFFSET_OFFSET);
         if (offset == OFFSET_TERMINATOR)
             return TERMINATOR;
@@ -44,10 +45,7 @@ public final class Post {
         return new Post(offset, pixels);
     }
 
-    public static Post[] readChain(ReadableByteChannel channel) throws IOException {
-        final var buffer = ByteBuffer.allocateDirect(10240);
-        channel.read(buffer);
-        buffer.flip();
+    public static Post[] readChain(ByteBuffer buffer) throws IOException {
         final var posts = new ArrayList<Post>();
 
         while (true) {

@@ -3,6 +3,8 @@ package net.voidgroup.wad.wad.sprite;
 import net.voidgroup.wad.wad.palette.Palette;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.channels.SeekableByteChannel;
 import java.util.Arrays;
 
@@ -20,7 +22,10 @@ public class Sprite {
     }
 
     public static Sprite read(SeekableByteChannel channel, Palette palette) throws IOException {
-        final var header = PatchHeader.read(channel);
+        final var buffer = ByteBuffer.allocateDirect(20480).order(ByteOrder.LITTLE_ENDIAN);
+        channel.read(buffer);
+        buffer.flip();
+        final var header = PatchHeader.read(buffer);
         final var columnOffsets = header.getColumns();
         final var width = header.getWidth();
         final var height = header.getHeight();
@@ -28,8 +33,8 @@ public class Sprite {
         for (int i = 0; i < width; i++) {
             final var column = new int[height];
             Arrays.fill(column, EMPTY);
-            channel.position(columnOffsets[i]);
-            processColumn(column, Post.readChain(channel), palette);
+            buffer.position(columnOffsets[i]);
+            processColumn(column, Post.readChain(buffer), palette);
             writeColumn(column, pixels, i, width);
         }
         return new Sprite(width, height, pixels);
